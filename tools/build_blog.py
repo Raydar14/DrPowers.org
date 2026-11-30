@@ -14,6 +14,7 @@ small header block:
     status: published        # or: draft (drafts are never built)
     image: assets/headshot-closeup.jpg   # optional social card image
     order: 1                 # optional, sorts posts that share a date
+    author: Claude, an AI by Anthropic   # optional, only for a guest post not written by Dr. Powers
     ---
 
     Post body in Markdown...
@@ -97,7 +98,7 @@ def check_dashes(posts):
         sys.exit("Em dash found in: " + ", ".join(bad) + ". Rewrite those sentences.")
 
 
-def head(title, desc, canonical, base, og_type="website", image=DEFAULT_IMAGE, extra=""):
+def head(title, desc, canonical, base, og_type="website", image=DEFAULT_IMAGE, extra="", author=AUTHOR):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -105,7 +106,7 @@ def head(title, desc, canonical, base, og_type="website", image=DEFAULT_IMAGE, e
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}" />
-  <meta name="author" content="{AUTHOR}" />
+  <meta name="author" content="{esc(author)}" />
   <meta name="theme-color" content="#00273f" />
   <link rel="canonical" href="{canonical}" />
   <link rel="icon" href="{base}assets/favicon-heart.svg" type="image/svg+xml" />
@@ -146,10 +147,16 @@ def fmt_date(d):
 def post_page(p, others):
     base = "../../"
     url = f"{SITE}/blog/{p['slug']}/"
+    guest = p.get("author")
+    byline = f"Written by {guest}" if guest else f"{AUTHOR}, Psy.D."
+    ld_author = (
+        f'{{"@type":"Thing","name":{esc_json(guest)}}}' if guest
+        else f'{{"@type":"Person","name":"{AUTHOR}","url":"{SITE}/about.html"}}'
+    )
     ld = (
         '  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting",'
         f'"headline":{esc_json(p["title"])},"datePublished":"{p["date"]}",'
-        f'"author":{{"@type":"Person","name":"{AUTHOR}","url":"{SITE}/about.html"}},'
+        f'"author":{ld_author},'
         f'"description":{esc_json(p["excerpt"])},"mainEntityOfPage":"{url}"}}</script>'
     )
     more = "".join(
@@ -159,7 +166,7 @@ def post_page(p, others):
     )
     return (
         head(f"{p['title']} | {AUTHOR}", p["excerpt"], url, base, "article",
-             p.get("image") or DEFAULT_IMAGE, ld)
+             p.get("image") or DEFAULT_IMAGE, ld, guest or AUTHOR)
         + f"""
   <main id="main">
     <section class="post-hero">
@@ -167,7 +174,7 @@ def post_page(p, others):
         <a class="post-back" href="../">&larr; All writing</a>
         <h1>{esc(p['title'])}</h1>
         <p class="post-meta">
-          <span>{AUTHOR}, Psy.D.</span>
+          <span>{esc(byline)}</span>
           <span><time datetime="{p['date']}">{fmt_date(p['date_obj'])}</time></span>
           <span>{esc(p['category'])}</span>
           <span>{p['minutes']} min read</span>
