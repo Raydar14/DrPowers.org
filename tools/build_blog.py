@@ -234,7 +234,7 @@ def index_page(posts):
     <section class="post-hero blog-hero">
       <div class="wrap post-hero__inner">
         <h1>Writing</h1>
-        <p class="about-lead">Relationships, self-kindness, the brain, and the honest work of feeling better. Long form, in my own words.</p>
+        <p class="about-lead">Relationships, self-kindness, the brain, and the honest work of feeling better. Long form, in my own words, except where the byline says an AI wrote it.</p>
       </div>
     </section>
 
